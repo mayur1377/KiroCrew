@@ -139,8 +139,11 @@ export function useDictationControls({ composerControl, value, autoFocusKey, any
   // During streaming capture the editor is read-only: partial hypotheses rebuild
   // the dictated region from its frozen snapshot, so accepting edits there would
   // let the next hypothesis erase them. Capture end unlocks it in place.
+  // Skipped on touch devices: a programmatic focus() there raises the on-screen
+  // keyboard over the hold-to-talk bar the user is pressing, and the caret is
+  // already tracked in voiceCaretRef, so nothing needs the editor focused.
   useEffect(() => {
-    if (showDictation || voiceTranscribing) composerControl()?.focus()
+    if ((showDictation || voiceTranscribing) && !isTouchDevice()) composerControl()?.focus()
   }, [showDictation, voiceTranscribing, composerControl])
   // A read-only rich editor cannot hold focus, and a capture that ends without a
   // drain (an Escape discard) never reaches the effect above, so refocus on unlock.
@@ -152,7 +155,9 @@ export function useDictationControls({ composerControl, value, autoFocusKey, any
     const unlocked = wasStreamingReadOnly.current && !streamingReadOnly
     if (!wasStreamingReadOnly.current && streamingReadOnly) lockedAutoFocusKey.current = autoFocusKey
     wasStreamingReadOnly.current = streamingReadOnly
-    if (unlocked && !anyPickerOpenRef.current && lockedAutoFocusKey.current === autoFocusKey) composerControl()?.focus()
+    if (unlocked && !anyPickerOpenRef.current && lockedAutoFocusKey.current === autoFocusKey && !isTouchDevice()) {
+      composerControl()?.focus()
+    }
   }, [streamingReadOnly, composerControl, anyPickerOpenRef, autoFocusKey])
 
   // Discarding a drain from the strip's own button removes the element the press
