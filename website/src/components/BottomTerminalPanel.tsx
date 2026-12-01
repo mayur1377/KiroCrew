@@ -981,7 +981,7 @@ export default function BottomTerminalPanel() {
           key={motionKey}
           ref={panelRef}
           data-testid="bottom-terminal-panel"
-          className={`overflow-hidden bg-bg ${fullscreen ? 'absolute inset-0 z-[51]' : isRight ? 'shrink-0' : 'min-h-0'} ${isRight ? 'border-l border-border' : 'border-t border-border'}`}
+          className={`overflow-hidden bg-bg ${fullscreen ? `absolute z-[51] ${isRight ? 'inset-y-0 right-0 left-auto' : 'inset-x-0 bottom-0 top-auto'}` : isRight ? 'shrink-0' : 'min-h-0'} ${isRight ? 'border-l border-border' : 'border-t border-border'}`}
           /* Both docks animate their outer extent so the content beside them
              reflows with the slide, while the inner column keeps a fixed size
              so xterm never refits mid-slide. In fullscreen the element starts
@@ -989,7 +989,9 @@ export default function BottomTerminalPanel() {
              animates a key that is dropped from `animate` back to `initial`,
              and a 0 or grip-sized inline width/height would override the
              `absolute inset-0` sizing (also on a position change, which
-             remounts a fresh element via motionKey). */
+             remounts a fresh element via motionKey). The fullscreen panel is
+             pinned to its own dock edge (bottom or right), so it grows from
+             that side instead of from the top-left. */
           initial={fullscreen ? { [axis]: '100%' } : { [axis]: 0 }}
           animate={fullscreen ? { [axis]: '100%' } : motionProp}
           // A fullscreen bottom dock is pinned at both edges, so a height collapse would shrink it upward.
